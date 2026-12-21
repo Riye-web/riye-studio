@@ -272,13 +272,37 @@ const mediaHTML = (m, w, k) => {
   if (v) return `<figure class="emb"><iframe src="https://player.vimeo.com/video/${v}" title="${esc(w.title)} 영상" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></figure>`;
   return `<p><a href="${esc(m.src)}" target="_blank" rel="noopener">영상 보러 가기 ↗</a></p>`;
 };
+// 상품 상세 설명 글 (article): 빈 줄 = 문단, ## 소제목, - 목록, **굵게**, [사진2] = 올린 2번째 사진을 그 자리에
+const articleHTML = w => {
+  const media = w.media || [], used = new Set(), out = [];
+  const inl = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  let para = [], list = null;
+  const endPara = () => { if (para.length) { out.push(`<p>${para.map(inl).join('<br>')}</p>`); para = []; } };
+  const endList = () => { if (list) { out.push(`<ul>${list.map(x => `<li>${inl(x)}</li>`).join('')}</ul>`); list = null; } };
+  for (const raw of String(w.article || '').split('\n')) {
+    const l = raw.trim(); let m;
+    if (!l) { endPara(); endList(); continue; }
+    if ((m = l.match(/^\[(?:사진|이미지|영상)\s*(\d+)\]$/))) {
+      endPara(); endList();
+      const k = +m[1] - 1;
+      if (media[k]) { used.add(k); out.push(`<div class="art-media">${mediaHTML(media[k], w, k)}</div>`); }
+      continue;
+    }
+    if ((m = l.match(/^#{1,3}\s+(.+)/))) { endPara(); endList(); out.push(`<h5>${inl(m[1])}</h5>`); continue; }
+    if ((m = l.match(/^[-*•]\s+(.+)/))) { endPara(); (list = list || []).push(m[1]); continue; }
+    endList(); para.push(l);
+  }
+  endPara(); endList();
+  const rest = media.map((m, k) => used.has(k) ? '' : mediaHTML(m, w, k)).join('');
+  return `<article class="art">${out.join('')}</article>${rest ? `${used.size ? '<p class="art-more">사진 더 보기</p>' : ''}${rest}` : ''}`;
+};
 const fillViewer = () => {
   const w = vList[vIdx];
   $('vCat').textContent = [w.category, w.sub, w.date].filter(Boolean).join(' · ');
   $('vTitle').textContent = w.title;
   $('vPos').textContent = `${vIdx + 1} / ${vList.length}`;
   $('vPrev').disabled = $('vNext').disabled = vList.length < 2;
-  vBody.innerHTML = `<div class="v-grid"><div class="v-info"><h4>${esc(w.title)}</h4>${w.summary ? `<p class="sum">${esc(w.summary)}</p>` : ''}<dl>${w.category ? `<div><dt>분류</dt><dd>${esc([w.category, w.sub].filter(Boolean).join(' · '))}</dd></div>` : ''}${w.date ? `<div><dt>날짜</dt><dd>${esc(w.date)}</dd></div>` : ''}${shopRows(w)}${w.desc ? `<div><dt>${w.category === '판매' ? '상품 설명' : '작업 정보'}</dt><dd>${esc(w.desc)}</dd></div>` : ''}<div><dt>미디어</dt><dd>${(w.media||[]).length}개</dd></div></dl>${buyHTML(w)}</div><div class="v-media">${(w.media || []).map((m, k) => mediaHTML(m, w, k)).join('')}</div></div>`;
+  vBody.innerHTML = `<div class="v-grid"><div class="v-info"><h4>${esc(w.title)}</h4>${w.summary ? `<p class="sum">${esc(w.summary)}</p>` : ''}<dl>${w.category ? `<div><dt>분류</dt><dd>${esc([w.category, w.sub].filter(Boolean).join(' · '))}</dd></div>` : ''}${w.date ? `<div><dt>날짜</dt><dd>${esc(w.date)}</dd></div>` : ''}${shopRows(w)}${w.desc ? `<div><dt>${w.category === '판매' ? '상품 설명' : '작업 정보'}</dt><dd>${esc(w.desc)}</dd></div>` : ''}<div><dt>미디어</dt><dd>${(w.media||[]).length}개</dd></div></dl>${buyHTML(w)}</div><div class="v-media">${w.category === '판매' && w.article ? articleHTML(w) : (w.media || []).map((m, k) => mediaHTML(m, w, k)).join('')}</div></div>`;
   vBody.scrollTop = 0;
 };
 const clipFrom = el => {
