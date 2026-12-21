@@ -18,7 +18,9 @@ const svc = [
   {t:'이건 뭐라고 하죠?',cat:'기타',d:'목록에 없어도 3D·영상·사진이면 일단 물어보세요.',l:['아이디어 단계도 환영','범위부터 같이 정해요'],p:'상담 무료'}
 ];
 const types = ['VRChat 월드','방송 배경·무대','3D 소품·의상','방송용 영상','기타'];
-const CATS = ['VRChat 월드','방송 배경·무대','3D 모델링','영상','사진','기타'];
+const CATS = ['VRChat 월드','방송 배경·무대','3D 모델링','기타'];
+// 사이트에서 숨긴 분류 (데이터는 works.json에 그대로 있어요. 다시 보이게 하려면 여기서 빼고 CATS에 넣으면 돼요)
+const HIDDEN_CATS = ['영상','사진'];
 // 영상 세부 분류 (작업물 category가 '영상'일 때 sub에 저장)
 const VSUBS = ['숏폼','롱폼','게임 영상','제품·광고 영상','인트로·오프닝','뮤직비디오·PV','3D 애니메이션·렌더','방송 하이라이트','기타 영상'];
 const normCat = c => c === '방송용 영상' ? '영상' : c;
@@ -252,9 +254,13 @@ wk.addEventListener('click', e => {
   if (i > -1) openViewer(shown, i, b.querySelector('.card-media'));
 });
 
-fetch('works.json?v=' + Date.now()).then(r => r.ok ? r.json() : []).then(d => { works = (Array.isArray(d) ? d : []).map(w => ({...w, category: normCat(w.category)})); })
+fetch('works.json?v=' + Date.now()).then(r => r.ok ? r.json() : []).then(d => {
+  const all = (Array.isArray(d) ? d : []).map(w => ({...w, category: normCat(w.category)}));
+  works = all.filter(w => w.category !== '판매' && !HIDDEN_CATS.includes(w.category));
+  shop = all.filter(w => w.category === '판매');
+})
   .catch(() => { works = []; })
-  .finally(() => { renderWorks(); renderSvc(); setPinMode(); onScroll(); });
+  .finally(() => { renderWorks(); renderShop(); renderSvc(); setPinMode(); onScroll(); });
 
 // ---------- viewer ----------
 const viewer = $('viewer'), vBody = $('vBody');
@@ -272,7 +278,7 @@ const fillViewer = () => {
   $('vTitle').textContent = w.title;
   $('vPos').textContent = `${vIdx + 1} / ${vList.length}`;
   $('vPrev').disabled = $('vNext').disabled = vList.length < 2;
-  vBody.innerHTML = `<div class="v-grid"><div class="v-info"><h4>${esc(w.title)}</h4>${w.summary ? `<p class="sum">${esc(w.summary)}</p>` : ''}<dl>${w.category ? `<div><dt>분류</dt><dd>${esc([w.category, w.sub].filter(Boolean).join(' · '))}</dd></div>` : ''}${w.date ? `<div><dt>날짜</dt><dd>${esc(w.date)}</dd></div>` : ''}${w.desc ? `<div><dt>작업 정보</dt><dd>${esc(w.desc)}</dd></div>` : ''}<div><dt>미디어</dt><dd>${(w.media||[]).length}개</dd></div></dl></div><div class="v-media">${(w.media || []).map((m, k) => mediaHTML(m, w, k)).join('')}</div></div>`;
+  vBody.innerHTML = `<div class="v-grid"><div class="v-info"><h4>${esc(w.title)}</h4>${w.summary ? `<p class="sum">${esc(w.summary)}</p>` : ''}<dl>${w.category ? `<div><dt>분류</dt><dd>${esc([w.category, w.sub].filter(Boolean).join(' · '))}</dd></div>` : ''}${w.date ? `<div><dt>날짜</dt><dd>${esc(w.date)}</dd></div>` : ''}${shopRows(w)}${w.desc ? `<div><dt>${w.category === '판매' ? '상품 설명' : '작업 정보'}</dt><dd>${esc(w.desc)}</dd></div>` : ''}<div><dt>미디어</dt><dd>${(w.media||[]).length}개</dd></div></dl>${buyHTML(w)}</div><div class="v-media">${(w.media || []).map((m, k) => mediaHTML(m, w, k)).join('')}</div></div>`;
   vBody.scrollTop = 0;
 };
 const clipFrom = el => {
@@ -316,8 +322,8 @@ $('vPrev').addEventListener('click', () => step(-1));
 $('vNext').addEventListener('click', () => step(1));
 viewer.addEventListener('keydown', e => {
   if (e.key === 'Escape') { e.preventDefault(); closeViewer(); }
-  else if (e.key === 'ArrowLeft' && !e.target.closest('video')) step(-1);
-  else if (e.key === 'ArrowRight' && !e.target.closest('video')) step(1);
+  else if (e.key === 'ArrowLeft' && !e.target.closest('video,input,textarea,select')) step(-1);
+  else if (e.key === 'ArrowRight' && !e.target.closest('video,input,textarea,select')) step(1);
   else if (e.key === 'Tab') {
     const f = [...viewer.querySelectorAll('button:not([disabled]),a[href],video,iframe,[tabindex="0"]')];
     if (!f.length) return;
@@ -442,5 +448,57 @@ $('copyId').addEventListener('click', async () => {
 });
 if (load()) { refresh(); $('saved').textContent = '이전에 쓰던 내용을 불러왔어요'; }
 
+// ---------- 판매 (상품) ----------
+// works.json에서 category가 '판매'인 항목이 상품이에요. sub = 상품 종류, price = 가격(원), specs = 상품 정보(줄마다 하나), buyUrl = 외부 판매 페이지(선택)
+const SHOP_SUBS = ['마인크래프트 서버팩','마인크래프트 플러그인·리소스','VRChat 에셋','3D 모델·에셋','기타 상품'];
+let shop = [], scat = '전체', sshown = [];
+const sp = $('sp'), sflt = $('sflt');
+const shopPrice = w => +w.price > 0 ? (+w.price).toLocaleString('ko-KR') + '원' : '가격 문의';
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
+const pcardHTML = w => {
+  const c = coverOf(w);
+  const media = !c ? '' : c.type === 'video'
+    ? `<video data-src="${esc(c.src)}" muted playsinline preload="none" aria-hidden="true"></video>`
+    : `<img ${imgAttr(c,'sm','(max-width:600px) 100vw, (max-width:1023px) 50vw, 33vw')} alt="" loading="lazy" decoding="async">`;
+  return `<button type="button" class="pcard" data-reveal data-id="${esc(w.id)}" aria-label="${esc(w.title)} 상품 자세히 보기"><div class="pcard-m">${media}</div><div class="pcard-b"><span class="pcard-t">${esc(w.sub || '판매 상품')}</span><h3>${esc(w.title)}</h3>${w.summary ? `<p>${esc(w.summary)}</p>` : ''}<div class="pcard-f"><b>${esc(shopPrice(w))}</b><span aria-hidden="true">자세히 →</span></div></div></button>`;
+};
+const renderShop = () => {
+  const subs = ['전체', ...SHOP_SUBS.filter(s => shop.some(w => w.sub === s)), ...new Set(shop.map(w => w.sub).filter(s => s && !SHOP_SUBS.includes(s)))];
+  if (!subs.includes(scat)) scat = '전체';
+  sflt.hidden = subs.length < 3;
+  sflt.innerHTML = subs.map(s => `<button type="button" aria-pressed="${s === scat}" data-c="${esc(s)}">${esc(s)}<sup>${s === '전체' ? shop.length : shop.filter(w => w.sub === s).length}</sup></button>`).join('');
+  sshown = shop.filter(w => scat === '전체' || w.sub === scat);
+  sp.innerHTML = sshown.length ? sshown.map(pcardHTML).join('')
+    : `<div class="empty">곧 마인크래프트 서버팩 판매를 시작해요. 디스코드에서 소식을 먼저 받아보세요.</div>`;
+  sp.querySelectorAll('video[data-src]').forEach(v => lazyVideo.observe(v));
+  observeReveal(sp);
+};
+sflt.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; scat = b.dataset.c; renderShop(); });
+sp.addEventListener('click', e => {
+  const b = e.target.closest('.pcard'); if (!b) return;
+  const i = sshown.findIndex(w => w.id === b.dataset.id);
+  if (i > -1) openViewer(sshown, i, b.querySelector('.pcard-m'));
+});
+const shopRows = w => w.category !== '판매' ? '' : `<div><dt>가격</dt><dd class="v-price">${esc(shopPrice(w))}</dd></div>${w.specs ? `<div><dt>상품 정보</dt><dd><ul class="v-specs">${String(w.specs).split('\n').map(s => s.trim()).filter(Boolean).map(s => `<li>${esc(s)}</li>`).join('')}</ul></dd></div>` : ''}`;
+const buyHTML = w => {
+  if (w.category !== '판매') return '';
+  const url = safeUrl(w.buyUrl);
+  return `<div class="buy">${url ? `<a class="btn-buy" href="${esc(url)}" target="_blank" rel="noopener">구매하러 가기 <span aria-hidden="true">↗</span></a>` : ''}<details class="buy-dc"${url ? '' : ' open'}><summary>디스코드로 구매 신청</summary><div class="buy-f"><label>활동명<input data-b="nick" autocomplete="nickname" maxlength="40"></label><label>디스코드 아이디<input data-b="dc" maxlength="40" placeholder="예: riye97"></label><label>요청사항 (선택)<textarea data-b="memo" rows="2" maxlength="500"></textarea></label><button type="button" class="btn-buy" data-buy="${esc(w.id)}">구매 신청 보내기</button><p class="buy-msg" role="status"></p><p class="buy-note">결제 방법과 파일 전달은 디스코드로 안내해 드려요.</p></div></details></div>`;
+};
+vBody.addEventListener('click', async e => {
+  const b = e.target.closest('[data-buy]'); if (!b) return;
+  const box = b.closest('.buy-f'), val = k => box.querySelector(`[data-b="${k}"]`).value.trim(), m = box.querySelector('.buy-msg');
+  const w = shop.find(x => x.id === b.dataset.buy); if (!w) return;
+  if (!val('nick') || !val('dc')) { m.textContent = '활동명과 디스코드 아이디를 적어 주세요.'; return; }
+  if (!RELAY && !WEBHOOK) { m.textContent = `지금은 자동 접수가 꺼져 있어요. 디스코드 ${DISCORD_ID}로 직접 연락해 주세요.`; return; }
+  b.disabled = true; m.textContent = '보내는 중…';
+  try {
+    await deliver(['🛒 **구매 신청**', `상품: ${w.title}${w.sub ? ` (${w.sub})` : ''}`, `가격: ${shopPrice(w)}`, `활동명: ${val('nick')}`, `디스코드: ${val('dc')}`, `요청사항: ${val('memo') || '-'}`].join('\n'));
+    m.textContent = '구매 신청을 보냈어요. 디스코드로 곧 연락드릴게요.';
+    m.tabIndex = -1; m.focus(); // 버튼이 비활성화돼도 포커스가 창 안에 남게 (Esc로 닫기 유지)
+  } catch (err) {
+    b.disabled = false; m.textContent = `전송에 실패했어요. 잠시 뒤 다시 시도하거나 디스코드 ${DISCORD_ID}로 직접 연락해 주세요.`;
+  }
+});
 onScroll();
 })();
