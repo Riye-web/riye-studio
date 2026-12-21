@@ -150,7 +150,9 @@ p{margin:0}
 .btn-buy{display:inline-flex;justify-content:center;align-items:center;gap:6px;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--pink);color:#fff;font:700 15px var(--f-b);text-decoration:none;cursor:pointer;transition:background .2s}
 .btn-buy:hover{background:var(--pink2)}
 .btn-buy:disabled{opacity:.5;cursor:default}
-.buy-dc summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--ink)}
+.buy-lead{font-size:14px;line-height:1.6;color:var(--ink);margin:0}
+.buy-alt{font-size:14px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;justify-self:start}
+.buy-alt:hover{color:var(--ink)}
 .buy-f{display:grid;gap:10px}
 .buy-f label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .buy-f input,.buy-f textarea{background:var(--bg3);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:10px 12px;font:inherit;font-size:16px}
