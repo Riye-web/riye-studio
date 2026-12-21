@@ -449,12 +449,11 @@ $('copyId').addEventListener('click', async () => {
 if (load()) { refresh(); $('saved').textContent = '이전에 쓰던 내용을 불러왔어요'; }
 
 // ---------- 판매 (상품) ----------
-// works.json에서 category가 '판매'인 항목이 상품이에요. sub = 상품 종류, price = 가격(원), specs = 상품 정보(줄마다 하나), buyUrl = 외부 판매 페이지(선택)
+// works.json에서 category가 '판매'인 항목이 상품이에요. sub = 상품 종류, price = 가격(원), specs = 상품 정보(줄마다 하나). 구매는 디스코드 문의로만 받아요
 const SHOP_SUBS = ['마인크래프트 서버팩','마인크래프트 플러그인·리소스','VRChat 에셋','3D 모델·에셋','기타 상품'];
 let shop = [], scat = '전체', sshown = [];
 const sp = $('sp'), sflt = $('sflt');
 const shopPrice = w => +w.price > 0 ? (+w.price).toLocaleString('ko-KR') + '원' : '가격 문의';
-const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
 const pcardHTML = w => {
   const c = coverOf(w);
   const media = !c ? '' : c.type === 'video'
@@ -480,11 +479,7 @@ sp.addEventListener('click', e => {
   if (i > -1) openViewer(sshown, i, b.querySelector('.pcard-m'));
 });
 const shopRows = w => w.category !== '판매' ? '' : `<div><dt>가격</dt><dd class="v-price">${esc(shopPrice(w))}</dd></div>${w.specs ? `<div><dt>상품 정보</dt><dd><ul class="v-specs">${String(w.specs).split('\n').map(s => s.trim()).filter(Boolean).map(s => `<li>${esc(s)}</li>`).join('')}</ul></dd></div>` : ''}`;
-const buyHTML = w => {
-  if (w.category !== '판매') return '';
-  const url = safeUrl(w.buyUrl);
-  return `<div class="buy">${url ? `<a class="btn-buy" href="${esc(url)}" target="_blank" rel="noopener">구매하러 가기 <span aria-hidden="true">↗</span></a>` : ''}<details class="buy-dc"${url ? '' : ' open'}><summary>디스코드로 구매 신청</summary><div class="buy-f"><label>활동명<input data-b="nick" autocomplete="nickname" maxlength="40"></label><label>디스코드 아이디<input data-b="dc" maxlength="40" placeholder="예: riye97"></label><label>요청사항 (선택)<textarea data-b="memo" rows="2" maxlength="500"></textarea></label><button type="button" class="btn-buy" data-buy="${esc(w.id)}">구매 신청 보내기</button><p class="buy-msg" role="status"></p><p class="buy-note">결제 방법과 파일 전달은 디스코드로 안내해 드려요.</p></div></details></div>`;
-};
+const buyHTML = w => w.category !== '판매' ? '' : `<div class="buy"><p class="buy-lead">구매는 디스코드 문의로 받아요. 아래 내용을 보내면 디스코드로 연락드려요.</p><div class="buy-f"><label>활동명<input data-b="nick" autocomplete="nickname" maxlength="40"></label><label>디스코드 아이디<input data-b="dc" maxlength="40" placeholder="예: riye97"></label><label>문의 내용 (선택)<textarea data-b="memo" rows="2" maxlength="500" placeholder="서버 인원, 버전, 궁금한 점"></textarea></label><button type="button" class="btn-buy" data-buy="${esc(w.id)}">디스코드로 구매 문의 보내기</button><p class="buy-msg" role="status"></p></div><a class="buy-alt" href="${esc(DISCORD_INVITE)}" target="_blank" rel="noopener">디스코드 서버에서 바로 문의하기 <span aria-hidden="true">↗</span></a><p class="buy-note">결제 방법과 파일 전달은 디스코드로 안내해 드려요.</p></div>`;
 vBody.addEventListener('click', async e => {
   const b = e.target.closest('[data-buy]'); if (!b) return;
   const box = b.closest('.buy-f'), val = k => box.querySelector(`[data-b="${k}"]`).value.trim(), m = box.querySelector('.buy-msg');
@@ -493,8 +488,8 @@ vBody.addEventListener('click', async e => {
   if (!RELAY && !WEBHOOK) { m.textContent = `지금은 자동 접수가 꺼져 있어요. 디스코드 ${DISCORD_ID}로 직접 연락해 주세요.`; return; }
   b.disabled = true; m.textContent = '보내는 중…';
   try {
-    await deliver(['🛒 **구매 신청**', `상품: ${w.title}${w.sub ? ` (${w.sub})` : ''}`, `가격: ${shopPrice(w)}`, `활동명: ${val('nick')}`, `디스코드: ${val('dc')}`, `요청사항: ${val('memo') || '-'}`].join('\n'));
-    m.textContent = '구매 신청을 보냈어요. 디스코드로 곧 연락드릴게요.';
+    await deliver(['🛒 **구매 문의**', `상품: ${w.title}${w.sub ? ` (${w.sub})` : ''}`, `가격: ${shopPrice(w)}`, `활동명: ${val('nick')}`, `디스코드: ${val('dc')}`, `문의 내용: ${val('memo') || '-'}`].join('\n'));
+    m.textContent = '구매 문의를 보냈어요. 디스코드로 곧 연락드릴게요.';
     m.tabIndex = -1; m.focus(); // 버튼이 비활성화돼도 포커스가 창 안에 남게 (Esc로 닫기 유지)
   } catch (err) {
     b.disabled = false; m.textContent = `전송에 실패했어요. 잠시 뒤 다시 시도하거나 디스코드 ${DISCORD_ID}로 직접 연락해 주세요.`;
