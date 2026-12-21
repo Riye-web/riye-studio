@@ -40,6 +40,8 @@ fieldset{border:0;padding:0;margin:0}
 .btn:disabled{opacity:.5;cursor:progress}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .hint{font-size:13px;color:var(--dim);margin:6px 0 0}
+.hint.warn{color:#ffb4c8}
+.shopbox{display:grid;gap:4px;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:4px}
 .status{font-size:15px;min-height:1.5em;margin:0}
 .ok{color:var(--ok)}.bad{color:#ff6a9c}
 .list{display:grid;gap:10px}
@@ -59,7 +61,7 @@ fieldset{border:0;padding:0;margin:0}
 <header><div class="hd"><img src="assets/logo.svg" alt="" width="30" height="30"><b>RIYE STUDIO 관리자</b><a href="./">사이트로 돌아가기 →</a></div></header>
 <main>
 <h1>Admin</h1>
-<p class="hint" style="margin:-8px 0 18px">관리 페이지 버전 2026.11.25-2</p>
+<p class="hint" style="margin:-8px 0 18px">관리 페이지 버전 2026.12.22</p>
 
 <section id="auth">
   <h2>GitHub 연결</h2>
@@ -76,9 +78,16 @@ fieldset{border:0;padding:0;margin:0}
   <form id="f" class="grid" novalidate>
     <div class="two">
       <div><label for="title">제목</label><input id="title" placeholder="예: 벚꽃 노래방송 스테이지"></div>
-      <div><label for="cat">분류</label><select id="cat"><option>VRChat 월드</option><option>방송 배경·무대</option><option>3D 모델링</option><option>영상</option><option>사진</option><option>기타</option></select></div>
+      <div><label for="cat">분류</label><select id="cat"><option>VRChat 월드</option><option>방송 배경·무대</option><option>3D 모델링</option><option>영상</option><option>사진</option><option>기타</option><option>판매</option></select></div>
     </div>
-    <div id="subBox" hidden><label for="sub">영상 세부 분류</label><select id="sub" data-vsub></select><p class="hint">숏폼, 롱폼, 게임 영상처럼 사이트에서 영상을 더 잘게 나눠 보여줘요.</p></div>
+    <div id="subBox" hidden><label for="sub">영상 세부 분류</label><select id="sub" data-vsub></select><p class="hint">숏폼, 롱폼, 게임 영상처럼 사이트에서 영상을 더 잘게 나눠 보여줘요. (지금은 사이트에서 영상·사진 분류를 숨겨 두었어요)</p></div>
+    <div id="shopBox" hidden class="shopbox">
+      <div class="two"><div><label for="shopSub">상품 종류</label><select id="shopSub" data-ssub></select></div>
+      <div><label for="price">가격 (원)</label><input id="price" type="number" min="0" step="100" inputmode="numeric" placeholder="예: 29000 · 비우면 '가격 문의'"></div></div>
+      <label for="buyUrl">구매 링크 (선택)</label><input id="buyUrl" type="url" placeholder="https://… 크몽·스마트스토어 등 판매 페이지 · 비우면 디스코드 구매 신청으로 받아요">
+      <label for="specs">상품 정보 (한 줄에 하나)</label><textarea id="specs" rows="4" placeholder="지원 버전: 1.20.4 (Paper)&#10;구성: 스폰, RPG 퀘스트, 커스텀 아이템&#10;포함 플러그인: 직접 제작 3종"></textarea>
+      <p class="hint warn">⚠ 판매 파일(서버팩 zip 등)은 여기 올리지 마세요. 이 사이트 저장소는 공개라 누구나 받을 수 있어요. 소개용 스크린샷·영상만 올리고, 파일은 결제 확인 후 디스코드나 구글 드라이브로 전달하세요.</p>
+    </div>
     <div class="two">
       <div><label for="date">날짜</label><input id="date" type="month"></div>
       <div><label for="desc0">한 줄 소개</label><input id="desc0" placeholder="예: Warudo용 3D 무대 · 의뢰작"></div>
@@ -117,9 +126,16 @@ fieldset{border:0;padding:0;margin:0}
   <form id="ef" class="grid" novalidate>
     <div class="two">
       <div><label for="eTitle">제목</label><input id="eTitle"></div>
-      <div><label for="eCat">분류</label><select id="eCat"><option>VRChat 월드</option><option>방송 배경·무대</option><option>3D 모델링</option><option>영상</option><option>사진</option><option>기타</option></select></div>
+      <div><label for="eCat">분류</label><select id="eCat"><option>VRChat 월드</option><option>방송 배경·무대</option><option>3D 모델링</option><option>영상</option><option>사진</option><option>기타</option><option>판매</option></select></div>
     </div>
     <div id="eSubBox" hidden><label for="eSub">영상 세부 분류</label><select id="eSub" data-vsub></select></div>
+    <div id="eshopBox" hidden class="shopbox">
+      <div class="two"><div><label for="eshopSub">상품 종류</label><select id="eshopSub" data-ssub></select></div>
+      <div><label for="eprice">가격 (원)</label><input id="eprice" type="number" min="0" step="100" inputmode="numeric" placeholder="예: 29000 · 비우면 '가격 문의'"></div></div>
+      <label for="ebuyUrl">구매 링크 (선택)</label><input id="ebuyUrl" type="url" placeholder="https://… 크몽·스마트스토어 등 판매 페이지 · 비우면 디스코드 구매 신청으로 받아요">
+      <label for="especs">상품 정보 (한 줄에 하나)</label><textarea id="especs" rows="4" placeholder="지원 버전: 1.20.4 (Paper)&#10;구성: 스폰, RPG 퀘스트, 커스텀 아이템&#10;포함 플러그인: 직접 제작 3종"></textarea>
+      <p class="hint warn">⚠ 판매 파일(서버팩 zip 등)은 여기 올리지 마세요. 이 사이트 저장소는 공개라 누구나 받을 수 있어요. 소개용 스크린샷·영상만 올리고, 파일은 결제 확인 후 디스코드나 구글 드라이브로 전달하세요.</p>
+    </div>
     <div class="two">
       <div><label for="eDate">날짜</label><input id="eDate" type="month"></div>
       <div><label for="eSum">한 줄 소개</label><input id="eSum"></div>
@@ -144,7 +160,10 @@ const $=id=>document.getElementById(id);
 const VSUBS=['숏폼','롱폼','게임 영상','제품·광고 영상','인트로·오프닝','뮤직비디오·PV','3D 애니메이션·렌더','방송 하이라이트','기타 영상'];
 const normCat=c=>c==='방송용 영상'?'영상':c;
 document.querySelectorAll('[data-vsub]').forEach(s=>s.innerHTML=VSUBS.map(v=>`<option>${v}</option>`).join(''));
-const subSync=()=>{$('subBox').hidden=$('cat').value!=='영상';$('eSubBox').hidden=$('eCat').value!=='영상'};
+const SHOP_SUBS=['마인크래프트 서버팩','마인크래프트 플러그인·리소스','VRChat 에셋','3D 모델·에셋','기타 상품'];
+document.querySelectorAll('[data-ssub]').forEach(s=>s.innerHTML=SHOP_SUBS.map(v=>`<option>${v}</option>`).join(''));
+const shopOf=p=>{const o={sub:$(p+'shopSub').value},pr=parseInt($(p+'price').value,10),u=$(p+'buyUrl').value.trim(),sp=$(p+'specs').value.trim();if(pr>0)o.price=pr;if(/^https?:\/\//i.test(u))o.buyUrl=u;if(sp)o.specs=sp;return o};
+const subSync=()=>{$('subBox').hidden=$('cat').value!=='영상';$('eSubBox').hidden=$('eCat').value!=='영상';$('shopBox').hidden=$('cat').value!=='판매';$('eshopBox').hidden=$('eCat').value!=='판매'};
 $('cat').addEventListener('change',subSync);$('eCat').addEventListener('change',subSync);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token=''; try{token=localStorage.getItem('riye-gh')||''}catch(e){}
@@ -206,7 +225,7 @@ const updateWorks=async(msg,fn)=>{
   throw new Error('저장이 계속 겹쳐요. 잠시 뒤 다시 시도해 주세요');
 };
 const renderList=()=>{
-  $('list').innerHTML=works.length?works.map(w=>{const t=thumbOf(w);return `<div class="item">${t?`<img src="${esc(t)}" alt="" loading="lazy">`:''}<div><b>${esc(w.title)}</b><span>${esc([w.kind==='photo'?'사진':'영상',[normCat(w.category),w.sub].filter(Boolean).join(' · '),w.date,`미디어 ${(w.media||[]).length}개`].filter(Boolean).join(' · '))}</span></div><button type="button" data-up="${esc(w.id)}" aria-label="${esc(w.title)} 위로">↑</button><button type="button" data-edit="${esc(w.id)}">편집</button><button type="button" data-del="${esc(w.id)}">삭제</button></div>`}).join(''):'<p class="hint">아직 올린 작업물이 없어요.</p>';
+  $('list').innerHTML=works.length?works.map(w=>{const t=thumbOf(w);return `<div class="item">${t?`<img src="${esc(t)}" alt="" loading="lazy">`:''}<div><b>${esc(w.title)}</b><span>${esc([w.kind==='photo'?'사진':'영상',[normCat(w.category),w.sub,w.category==='판매'?(w.price?(+w.price).toLocaleString('ko-KR')+'원':'가격 문의'):''].filter(Boolean).join(' · '),w.date,`미디어 ${(w.media||[]).length}개`].filter(Boolean).join(' · '))}</span></div><button type="button" data-up="${esc(w.id)}" aria-label="${esc(w.title)} 위로">↑</button><button type="button" data-edit="${esc(w.id)}">편집</button><button type="button" data-del="${esc(w.id)}">삭제</button></div>`}).join(''):'<p class="hint">아직 올린 작업물이 없어요.</p>';
 };
 
 const connect=async()=>{
@@ -287,7 +306,7 @@ $('f').addEventListener('submit',async e=>{
     let thumb={};
     if(thumbFile){const r=await putFile(thumbFile,0);thumb={thumb:r.src,...(r.sm?{thumbSm:r.sm}:{})}}
     msg.textContent='목록 저장 중…';
-    const entry={id,title,kind:k,category:$('cat').value,...($('cat').value==='영상'?{sub:$('sub').value}:{}),date:$('date').value.replace('-','.'),summary:$('desc0').value.trim(),desc:$('desc').value.trim(),...thumb,media:[...fileMedia,...media]};
+    const entry={id,title,kind:k,category:$('cat').value,...($('cat').value==='영상'?{sub:$('sub').value}:$('cat').value==='판매'?shopOf(''):{}),date:$('date').value.replace('-','.'),summary:$('desc0').value.trim(),desc:$('desc').value.trim(),...thumb,media:[...fileMedia,...media]};
     await updateWorks(`포트폴리오 추가: ${title}`,ws=>{if(!ws.some(x=>x.id===id))ws.unshift(entry)});
     fill.style.width='100%';
     msg.innerHTML='<span class="ok">올렸어요! 1~2분 뒤 사이트에 나와요.</span>';
@@ -299,7 +318,7 @@ $('f').addEventListener('submit',async e=>{
 // 편집
 const openEdit=w=>{
   editId=w.id;$('editBox').hidden=false;
-  $('eTitle').value=w.title||'';$('eCat').value=normCat(w.category)||'기타';$('eSub').value=w.sub||VSUBS[0];subSync();$('eDate').value=(w.date||'').replace('.','-');$('eSum').value=w.summary||'';$('eDesc').value=w.desc||'';$('eMsg').textContent='';
+  $('eTitle').value=w.title||'';$('eCat').value=normCat(w.category)||'기타';$('eSub').value=w.sub||VSUBS[0];$('eshopSub').value=SHOP_SUBS.includes(w.sub)?w.sub:SHOP_SUBS[0];$('eprice').value=w.price||'';$('ebuyUrl').value=w.buyUrl||'';$('especs').value=w.specs||'';subSync();$('eDate').value=(w.date||'').replace('.','-');$('eSum').value=w.summary||'';$('eDesc').value=w.desc||'';$('eMsg').textContent='';
   $('editBox').scrollIntoView({behavior:'smooth',block:'start'});$('eTitle').focus({preventScroll:true});
 };
 $('eCancel').addEventListener('click',()=>{editId=null;$('editBox').hidden=true});
@@ -310,10 +329,10 @@ $('ef').addEventListener('submit',async e=>{
   if(!title){$('eMsg').innerHTML='<span class="bad">제목을 넣어주세요.</span>';return}
   $('eSave').disabled=true;$('eMsg').textContent='저장 중…';
   try{
-    const ch={title,category:$('eCat').value,date:$('eDate').value.replace('-','.'),summary:$('eSum').value.trim(),desc:$('eDesc').value.trim()},sv=$('eSub').value;
+    const ch={title,category:$('eCat').value,date:$('eDate').value.replace('-','.'),summary:$('eSum').value.trim(),desc:$('eDesc').value.trim()},sv=$('eSub').value,so=shopOf('e');
     await updateWorks(`포트폴리오 수정: ${title}`,ws=>{
       const w=ws.find(x=>x.id===editId);if(!w)throw new Error('작업물을 찾지 못했어요');
-      Object.assign(w,ch);if(w.category==='영상')w.sub=sv;else delete w.sub;
+      Object.assign(w,ch);delete w.price;delete w.buyUrl;delete w.specs;if(w.category==='영상')w.sub=sv;else if(w.category==='판매')Object.assign(w,so);else delete w.sub;
     });
     $('eMsg').innerHTML='<span class="ok">저장했어요! 1~2분 뒤 사이트에 반영돼요.</span>';
   }catch(err){$('eMsg').innerHTML=`<span class="bad">저장 실패: ${esc(err.message)}</span>`}
